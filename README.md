@@ -16,15 +16,13 @@ An AI agent that looks at a photo of a waste item, identifies its category and t
 3. The agent calls the MCP tools, which call the REST API.
 4. The answer is returned to the website.
 
-## Results
-Validation top-1 accuracy: ADD YOUR NUMBER
+The model classifies one item per image. Photos with several items can give wrong results. Future work: object detection to label each item separately.
 
 ## Limitations
 TrashNet photos have plain backgrounds, so accuracy is lower on cluttered real-world photos.
 
 ## Links
-- Live website: ADD LINK
-- API: ADD LINK
+- Live website: https://snap-sort-salvage-guide.lovable.app
 
 ## Dataset
 TrashNet by Gary Thung and Mindy Yang: https://github.com/garythung/trashnet

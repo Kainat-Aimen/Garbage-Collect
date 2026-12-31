@@ -1,0 +1,86 @@
+{
+  "name": "Garbage-Collection-MCP-SERVER",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "2d992263-4fe4-44b5-a6a4-abd5146f3c54"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ae7e7e68-e727-4d35-8cc1-74551b69a808",
+      "name": "MCP Server Trigger",
+      "webhookId": "2d992263-4fe4-44b5-a6a4-abd5146f3c54"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Classifies an uploaded waste image",
+        "url": "=https://garbage-collect-l5z9.onrender.com/classify/{{ $fromAI('image_id') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        -80,
+        176
+      ],
+      "id": "ebf00e7e-23cc-4677-8c6c-e9c836516471",
+      "name": "classify_waste"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Gives disposal advice for a category",
+        "url": "=https://garbage-collect-l5z9.onrender.com/advice/{{ $fromAI('category') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        64,
+        176
+      ],
+      "id": "64f628f4-4148-4bda-819f-e58f57208b28",
+      "name": "get_disposal_advice"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "classify_waste": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_disposal_advice": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "461847dd-d591-4434-8728-43c73ec9e7c6",
+  "meta": {
+    "instanceId": "b5c30d934b634b48a666c44c4f8c0865a893617606ac8572da8bf3891e229fb5"
+  },
+  "nodeGroups": [],
+  "id": "kHuxWt5vVkOOE6yw",
+  "tags": []
+}

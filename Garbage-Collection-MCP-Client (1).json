@@ -1,0 +1,181 @@
+{
+  "name": "Garbage-Collection-MCP-Client",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "afe8f705-ec38-48c9-9ff2-70989fb51af9",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "f53fd0d5-d008-494d-a350-cd64851b19d4",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -320,
+        -80
+      ],
+      "webhookId": "afe8f705-ec38-48c9-9ff2-70989fb51af9"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Question: {{ $json.body.message }} | image_id: {{ $json.body.image_id }}",
+        "options": {
+          "systemMessage": "Always call classify_waste with the image_id, then get_disposal_advice. Mention the confidence. If confidence is below 0.6, say you are unsure."
+        }
+      },
+      "id": "2c5fa890-c080-4713-8e33-7e565b198183",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -96,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-sonnet-5",
+          "cachedResultName": "Claude Sonnet 5"
+        },
+        "options": {}
+      },
+      "id": "99deff25-7f4b-4f00-acab-9f48c8cc3e1b",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        -224,
+        128
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.sessionId || $('Webhook').item.json.body.image_id }}"
+      },
+      "id": "e0fc5114-aa7a-4218-90ec-7413edd22dfa",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -80,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://kainatfirstagent.app.n8n.cloud/mcp/2d992263-4fe4-44b5-a6a4-abd5146f3c54",
+        "options": {}
+      },
+      "id": "2cfd3dab-70f0-4f52-bb59-df0d091289cc",
+      "name": "MCP Client",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        80,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"reply\": $json.output } }}",
+        "options": {}
+      },
+      "id": "2cd0647d-f08c-4616-a5b4-143d51e827d1",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        256,
+        -80
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "14537113-1eb0-4fae-998f-66a88e822954",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b5c30d934b634b48a666c44c4f8c0865a893617606ac8572da8bf3891e229fb5"
+  },
+  "nodeGroups": [],
+  "id": "7TISYANBn1OrsqIb",
+  "tags": []
+}
